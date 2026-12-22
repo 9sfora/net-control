@@ -17,6 +17,21 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
 
+  database-access-init:
+    image: postgres:17-alpine
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["until pg_isready -h postgres -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\"; do sleep 1; done; PGPASSWORD=\"$${POSTGRES_PASSWORD}\" psql -h postgres -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\" -v ON_ERROR_STOP=1 -v app_user=\"$${POSTGRES_APP_USER}\" -v app_password=\"$${POSTGRES_APP_PASSWORD}\" -f /access-bootstrap.sql"]
+    env_file:
+      - ./env/postgres.env
+    cpus: "0.10"
+    mem_limit: 64m
+    mem_reservation: 16m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./postgres/access-bootstrap.sql:/access-bootstrap.sql:ro
+
   migrate:
     image: migrate/migrate:v4.18.3
     entrypoint: ["/bin/sh", "-c"]
@@ -29,6 +44,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      database-access-init:
+        condition: service_completed_successfully
     volumes:
       - ./postgres/migrations:/migrations:ro
 

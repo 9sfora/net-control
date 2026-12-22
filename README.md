@@ -14,7 +14,7 @@ As variáveis ficam separadas por serviço em `env/*.env`. Esses arquivos contê
 
 O `docker-compose.yml` define limites e reservas de CPU/memória para cada container. Ajuste `cpus`, `mem_limit` e `mem_reservation` conforme a capacidade do servidor.
 
-O usuário e o nome do banco são configurados em `env/postgres.env`; a URL usada pelo migrate, backend, worker e bootstrap deve usar os mesmos valores nos respectivos arquivos `env/*.env`. O projeto não cria mais um usuário adicional via init: todos os serviços usam o usuário configurado no ambiente.
+`POSTGRES_USER` em `env/postgres.env` é o usuário administrador/dono do PostgreSQL. `POSTGRES_APP_USER` e `POSTGRES_APP_PASSWORD` são as credenciais limitadas usadas pelo backend e worker. O serviço `database-access-init` cria/atualiza esse usuário a partir do ambiente, sem senha fixa no SQL. O nome do banco também fica nesse arquivo.
 
 Se uma migration falhar e o banco ficar marcado como `dirty`, corrija a causa primeiro e force a última versão concluída. Para uma falha na migration `000005`, por exemplo:
 

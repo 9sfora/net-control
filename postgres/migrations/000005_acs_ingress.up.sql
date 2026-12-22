@@ -1,4 +1,4 @@
-CREATE SCHEMA acs;
+CREATE SCHEMA IF NOT EXISTS acs;
 
 CREATE TABLE acs.routers (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

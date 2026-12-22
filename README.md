@@ -21,16 +21,16 @@ Se uma migration falhar e o banco ficar marcado como `dirty`, corrija a causa pr
 ```bash
 docker compose run --rm --entrypoint migrate migrate \
   -path=/migrations \
-  -database='postgres://USUARIO:SENHA@postgres:5432/NOME_DO_BANCO?sslmode=disable' \
+  -database='postgres://USUARIO:SENHA@netcontrol-postgres:5432/NOME_DO_BANCO?sslmode=disable' \
   force 4
 docker compose up migrate
 ```
 
-A API fica disponível em `http://localhost:8080`:
+A API fica disponível através do frontend em `http://localhost:3000`:
 
 ```bash
-curl -H 'Host: localhost' http://localhost:8080/health
-curl -H 'Host: localhost' http://localhost:8080/ready
+curl -H 'Host: localhost' http://localhost:3000/health
+curl -H 'Host: localhost' http://localhost:3000/ready
 ```
 
 O painel web fica disponível em `http://localhost:3000`. Ele inclui login, dashboard e as áreas de roteadores, descoberta, comandos, catálogo e firmwares. Os itens de navegação são exibidos conforme as permissões retornadas pela API.
@@ -43,7 +43,7 @@ npm install
 npm run dev
 ```
 
-O servidor de desenvolvimento abre em `http://localhost:5173` e encaminha chamadas `/api` para o backend local.
+O servidor de desenvolvimento abre em `http://localhost:5173` e encaminha chamadas `/api` para o frontend publicado, que repassa as requisições ao backend pela rede Docker.
 
 Para executar os testes Go diretamente:
 
@@ -69,7 +69,7 @@ O comando falha se o tenant já existir e nunca possui senha padrão persistida 
 Autenticação:
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/auth/login \
+curl -X POST http://localhost:3000/api/v1/auth/login \
   -H 'Content-Type: application/json' \
   -d '{"tenant":"netcontrol","email":"admin@netcontrol.local","password":"uma-senha-segura"}'
 ```
@@ -282,7 +282,7 @@ Exemplo de cadastro:
 Upload do campo `file`:
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/acs/firmwares/{id}/file \
+curl -X POST http://localhost:3000/api/v1/acs/firmwares/{id}/file \
   -H 'Host: localhost' \
   -H 'Authorization: Bearer <token>' \
   -F 'file=@firmware.bin'

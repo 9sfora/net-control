@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgres:17-alpine
+    hostname: netcontrol-postgres
     env_file:
       - ./env/postgres.env
     cpus: "1.00"
@@ -11,16 +12,15 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-    ports:
-      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
 
   database-access-init:
     image: postgres:17-alpine
+    hostname: netcontrol-database-access-init
     entrypoint: ["/bin/sh", "-c"]
-    command: ["until pg_isready -h postgres -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\"; do sleep 1; done; PGPASSWORD=\"$${POSTGRES_PASSWORD}\" psql -h postgres -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\" -v ON_ERROR_STOP=1 -v app_user=\"$${POSTGRES_APP_USER}\" -v app_password=\"$${POSTGRES_APP_PASSWORD}\" -f /access-bootstrap.sql"]
+    command: ["until pg_isready -h netcontrol-postgres -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\"; do sleep 1; done; PGPASSWORD=\"$${POSTGRES_PASSWORD}\" psql -h netcontrol-postgres -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\" -v ON_ERROR_STOP=1 -v app_user=\"$${POSTGRES_APP_USER}\" -v app_password=\"$${POSTGRES_APP_PASSWORD}\" -f /access-bootstrap.sql"]
     env_file:
       - ./env/postgres.env
     cpus: "0.10"
@@ -34,6 +34,7 @@ services:
 
   migrate:
     image: migrate/migrate:v4.18.3
+    hostname: netcontrol-migrate
     entrypoint: ["/bin/sh", "-c"]
     command: ["migrate -path=/migrations -database=\"$${DATABASE_URL}\" up"]
     env_file:
@@ -51,6 +52,7 @@ services:
 
   firmware-storage-init:
     image: alpine
+    hostname: netcontrol-firmware-storage-init
     user: "0:0"
     command: ["sh", "-c", "chown -R 65532:65532 /var/lib/netcontrol/firmwares && chmod 750 /var/lib/netcontrol/firmwares"]
     cpus: "0.10"
@@ -60,6 +62,7 @@ services:
       - firmware_data:/var/lib/netcontrol/firmwares
 
   backend:
+    hostname: netcontrol-backend
     build:
       context: .
       dockerfile: dockerfiles/backend.Dockerfile
@@ -73,12 +76,11 @@ services:
         condition: service_completed_successfully
       firmware-storage-init:
         condition: service_completed_successfully
-    ports:
-      - "8080:8080"
     volumes:
       - firmware_data:/var/lib/netcontrol/firmwares
 
   frontend:
+    hostname: netcontrol-frontend
     build:
       context: ./frontend
     env_file:
@@ -92,6 +94,7 @@ services:
     mem_reservation: 128m
 
   worker:
+    hostname: netcontrol-worker
     build:
       context: .
       dockerfile: dockerfiles/worker.Dockerfile
@@ -109,6 +112,7 @@ services:
       - firmware_data:/var/lib/netcontrol/firmwares
 
   bootstrap:
+    hostname: netcontrol-bootstrap
     profiles: ["tools"]
     build:
       context: .

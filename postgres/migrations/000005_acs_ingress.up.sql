@@ -92,7 +92,3 @@ CREATE POLICY router_sessions_tenant_isolation ON acs.router_sessions
     USING (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid)
     WITH CHECK (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid);
 
-GRANT USAGE ON SCHEMA acs TO netcontrol_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA acs TO netcontrol_app;
-ALTER DEFAULT PRIVILEGES FOR ROLE netcontrol IN SCHEMA acs
-    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO netcontrol_app;

@@ -7,7 +7,7 @@ services:
     mem_limit: 1g
     mem_reservation: 512m
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U netcontrol -d netcontrol"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
       timeout: 3s
       retries: 10

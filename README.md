@@ -14,6 +14,18 @@ As variáveis ficam separadas por serviço em `env/*.env`. Esses arquivos contê
 
 O `docker-compose.yml` define limites e reservas de CPU/memória para cada container. Ajuste `cpus`, `mem_limit` e `mem_reservation` conforme a capacidade do servidor.
 
+O usuário e o nome do banco são configurados em `env/postgres.env`; a URL usada pelo migrate, backend, worker e bootstrap deve usar os mesmos valores nos respectivos arquivos `env/*.env`. O projeto não cria mais um usuário adicional via init: todos os serviços usam o usuário configurado no ambiente.
+
+Se uma migration falhar e o banco ficar marcado como `dirty`, corrija a causa primeiro e force a última versão concluída. Para uma falha na migration `000005`, por exemplo:
+
+```bash
+docker compose run --rm --entrypoint migrate migrate \
+  -path=/migrations \
+  -database='postgres://USUARIO:SENHA@postgres:5432/NOME_DO_BANCO?sslmode=disable' \
+  force 4
+docker compose up migrate
+```
+
 A API fica disponível em `http://localhost:8080`:
 
 ```bash
@@ -42,7 +54,7 @@ go test ./...
 
 As migrations em `postgres/migrations` são aplicadas automaticamente pelo serviço `migrate` antes da API e do worker iniciarem.
 
-No Compose, migrations e bootstrap usam o proprietário `netcontrol`; API e worker usam o papel limitado `netcontrol_app`. Essa separação é necessária porque proprietários/superusuários do PostgreSQL podem ignorar RLS. As credenciais presentes no Compose são exclusivas para desenvolvimento.
+No Compose, migrations, bootstrap, API e worker usam o mesmo usuário configurado em `env/*.env`. Em produção, use um usuário dedicado com as permissões necessárias e uma senha forte.
 
 ## Primeiro administrador
 

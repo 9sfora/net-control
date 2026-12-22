@@ -52,4 +52,3 @@ CREATE POLICY router_command_events_tenant_isolation ON acs.router_command_event
     USING (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid)
     WITH CHECK (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid);
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON acs.router_command_attempts, acs.router_command_events TO netcontrol_app;

@@ -26,7 +26,6 @@ CREATE POLICY router_model_cwmp_parameters_tenant_isolation ON acs.router_model_
     USING (tenant_id=nullif(current_setting('app.tenant_id',true),'')::uuid)
     WITH CHECK (tenant_id=nullif(current_setting('app.tenant_id',true),'')::uuid);
 
-GRANT SELECT,INSERT,UPDATE,DELETE ON acs.router_model_cwmp_parameters TO netcontrol_app;
 
 INSERT INTO acs.router_model_cwmp_parameters
     (tenant_id,router_model_id,parameter_key,parameter_name,xsd_type)

@@ -97,4 +97,3 @@ CREATE POLICY router_commands_tenant_isolation ON acs.router_commands
     USING (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid)
     WITH CHECK (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid);
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON acs.router_wifi_radios, acs.router_network_settings, acs.router_commands TO netcontrol_app;

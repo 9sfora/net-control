@@ -75,7 +75,6 @@ CREATE POLICY hardware_versions_tenant_isolation ON acs.router_model_hardware_ve
     USING (tenant_id=nullif(current_setting('app.tenant_id',true),'')::uuid)
     WITH CHECK (tenant_id=nullif(current_setting('app.tenant_id',true),'')::uuid);
 
-GRANT SELECT,INSERT,UPDATE,DELETE ON acs.manufacturers,acs.router_models,acs.router_model_hardware_versions TO netcontrol_app;
 
 INSERT INTO public.permissions(code,description) VALUES
     ('acs.catalog.read','View ACS manufacturers and router models'),

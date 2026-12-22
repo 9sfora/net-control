@@ -36,4 +36,3 @@ ALTER TABLE acs.firmwares FORCE ROW LEVEL SECURITY;
 CREATE POLICY firmwares_tenant_isolation ON acs.firmwares
     USING(tenant_id=nullif(current_setting('app.tenant_id',true),'')::uuid)
     WITH CHECK(tenant_id=nullif(current_setting('app.tenant_id',true),'')::uuid);
-GRANT SELECT,INSERT,UPDATE,DELETE ON acs.firmwares TO netcontrol_app;

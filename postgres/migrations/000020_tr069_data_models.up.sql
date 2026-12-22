@@ -42,4 +42,3 @@ CREATE POLICY tr069_data_model_commands_tenant_isolation ON acs.tr069_data_model
     USING (tenant_id=nullif(current_setting('app.tenant_id',true),'')::uuid)
     WITH CHECK (tenant_id=nullif(current_setting('app.tenant_id',true),'')::uuid);
 
-GRANT SELECT,INSERT,UPDATE,DELETE ON acs.tr069_data_models,acs.tr069_data_model_commands TO netcontrol_app;

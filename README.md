@@ -10,6 +10,10 @@ Requisitos: Docker com Compose.
 docker compose up --build
 ```
 
+As variáveis ficam separadas por serviço em `env/*.env`. Esses arquivos contêm credenciais e são ignorados pelo Git; em uma nova instalação, copie os arquivos `env/*.env.example`, ajuste os valores e execute o Compose.
+
+O `docker-compose.yml` define limites e reservas de CPU/memória para cada container. Ajuste `cpus`, `mem_limit` e `mem_reservation` conforme a capacidade do servidor.
+
 A API fica disponível em `http://localhost:8080`:
 
 ```bash

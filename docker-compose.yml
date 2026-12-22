@@ -1,10 +1,11 @@
 services:
   postgres:
     image: postgres:17-alpine
-    environment:
-      POSTGRES_DB: netcontrol
-      POSTGRES_USER: netcontrol
-      POSTGRES_PASSWORD: netcontrol
+    env_file:
+      - ./env/postgres.env
+    cpus: "1.00"
+    mem_limit: 1g
+    mem_reservation: 512m
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U netcontrol -d netcontrol"]
       interval: 5s
@@ -18,10 +19,13 @@ services:
 
   migrate:
     image: migrate/migrate:v4.18.3
-    command:
-      - -path=/migrations
-      - -database=postgres://netcontrol:netcontrol@postgres:5432/netcontrol?sslmode=disable
-      - up
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["migrate -path=/migrations -database=\"$${DATABASE_URL}\" up"]
+    env_file:
+      - ./env/migrate.env
+    cpus: "0.25"
+    mem_limit: 128m
+    mem_reservation: 64m
     depends_on:
       postgres:
         condition: service_healthy
@@ -32,6 +36,9 @@ services:
     image: alpine
     user: "0:0"
     command: ["sh", "-c", "chown -R 65532:65532 /var/lib/netcontrol/firmwares && chmod 750 /var/lib/netcontrol/firmwares"]
+    cpus: "0.10"
+    mem_limit: 64m
+    mem_reservation: 16m
     volumes:
       - firmware_data:/var/lib/netcontrol/firmwares
 
@@ -39,23 +46,11 @@ services:
     build:
       context: .
       dockerfile: dockerfiles/backend.Dockerfile
-    environment:
-      APP_ENV: development
-      DATABASE_URL: postgres://netcontrol_app:netcontrol_app@postgres:5432/netcontrol?sslmode=disable
-      HTTP_ADDRESS: :8080
-      AUTH_TOKEN_SECRET: ${AUTH_TOKEN_SECRET:-development-only-secret-change-me-now}
-      APPLICATION_FQDN: ${APPLICATION_FQDN:-localhost}
-      ACS_FQDN: ${ACS_FQDN:-187.19.219.19}
-      ACS_PUBLIC_URL: ${ACS_PUBLIC_URL:-http://187.19.219.19:23080}
-      ACS_DEFAULT_TENANT_SLUG: ${ACS_DEFAULT_TENANT_SLUG:-netcontrol}
-      ACS_COOKIE_SECURE: ${ACS_COOKIE_SECURE:-true}
-      WIFI_ENCRYPTION_KEY: ${WIFI_ENCRYPTION_KEY:-MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
-      COMMAND_PROCESSING_TIMEOUT: ${COMMAND_PROCESSING_TIMEOUT:-5m}
-      COMMAND_RETRY_INTERVALS: ${COMMAND_RETRY_INTERVALS:-30s,2m,10m}
-      ACS_ONLINE_TIMEOUT: ${ACS_ONLINE_TIMEOUT:-10m}
-      ACS_OFFLINE_TIMEOUT: ${ACS_OFFLINE_TIMEOUT:-24h}
-      FIRMWARE_STORAGE_PATH: /var/lib/netcontrol/firmwares
-      FIRMWARE_MAX_FILE_SIZE: ${FIRMWARE_MAX_FILE_SIZE:-67108864}
+    env_file:
+      - ./env/backend.env
+    cpus: "0.75"
+    mem_limit: 768m
+    mem_reservation: 384m
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -69,30 +64,25 @@ services:
   frontend:
     build:
       context: ./frontend
+    env_file:
+      - ./env/frontend.env
     depends_on:
       - backend
     ports:
       - "3000:80"
+    cpus: "0.25"
+    mem_limit: 256m
+    mem_reservation: 128m
 
   worker:
     build:
       context: .
       dockerfile: dockerfiles/worker.Dockerfile
-    environment:
-      APP_ENV: development
-      DATABASE_URL: postgres://netcontrol_app:netcontrol_app@postgres:5432/netcontrol?sslmode=disable
-      AUTH_TOKEN_SECRET: ${AUTH_TOKEN_SECRET:-development-only-secret-change-me-now}
-      APPLICATION_FQDN: ${APPLICATION_FQDN:-localhost}
-      ACS_FQDN: ${ACS_FQDN:-187.19.219.19}
-      ACS_DEFAULT_TENANT_SLUG: ${ACS_DEFAULT_TENANT_SLUG:-netcontrol}
-      ACS_COOKIE_SECURE: ${ACS_COOKIE_SECURE:-true}
-      WIFI_ENCRYPTION_KEY: ${WIFI_ENCRYPTION_KEY:-MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
-      COMMAND_PROCESSING_TIMEOUT: ${COMMAND_PROCESSING_TIMEOUT:-5m}
-      COMMAND_RETRY_INTERVALS: ${COMMAND_RETRY_INTERVALS:-30s,2m,10m}
-      ACS_ONLINE_TIMEOUT: ${ACS_ONLINE_TIMEOUT:-10m}
-      ACS_OFFLINE_TIMEOUT: ${ACS_OFFLINE_TIMEOUT:-24h}
-      FIRMWARE_STORAGE_PATH: /var/lib/netcontrol/firmwares
-      FIRMWARE_MAX_FILE_SIZE: ${FIRMWARE_MAX_FILE_SIZE:-67108864}
+    env_file:
+      - ./env/worker.env
+    cpus: "0.50"
+    mem_limit: 512m
+    mem_reservation: 256m
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -107,13 +97,11 @@ services:
       context: .
       dockerfile: dockerfiles/backend.Dockerfile
     entrypoint: ["/netcontrol-bootstrap"]
-    environment:
-      DATABASE_URL: postgres://netcontrol:netcontrol@postgres:5432/netcontrol?sslmode=disable
-      BOOTSTRAP_TENANT_NAME: ${BOOTSTRAP_TENANT_NAME:-NetControl}
-      BOOTSTRAP_TENANT_SLUG: ${BOOTSTRAP_TENANT_SLUG:-netcontrol}
-      BOOTSTRAP_ADMIN_NAME: ${BOOTSTRAP_ADMIN_NAME:-Administrator}
-      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@netcontrol.local}
-      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+    env_file:
+      - ./env/bootstrap.env
+    cpus: "0.25"
+    mem_limit: 128m
+    mem_reservation: 64m
     depends_on:
       migrate:
         condition: service_completed_successfully
